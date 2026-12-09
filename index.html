@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101014">
+<title>LIFE OS</title>
+<style>
+:root{--bg:#101014;--panel:#19191f;--panel2:#222229;--red:#e53945;--text:#f5f5f7;--muted:#9999a5;--border:#303039}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:85px}
+button,input,select{font:inherit}
+header{padding:25px 19px;background:linear-gradient(140deg,#18181f,#490d17);border-radius:0 0 25px 25px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:12px;letter-spacing:3px;color:#ff9da4;font-weight:bold}
+.version{font-size:11px;background:#ffffff20;padding:7px 10px;border-radius:20px}
+h1{font-size:37px;margin:28px 0 5px;letter-spacing:-2px}
+h1 span{color:var(--red)}
+.subtitle{font-size:13px;color:#c5c0c5}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.stat{background:#ffffff12;border:1px solid #ffffff16;padding:14px;border-radius:13px}
+.stat small{color:#c5c0c5;font-size:10px;letter-spacing:1px}
+.stat strong{display:block;font-size:25px;margin-top:7px}
+.bar{height:7px;background:#ffffff30;border-radius:20px;margin-top:17px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--red);width:0%;transition:.3s}
+main{padding:17px;max-width:650px;margin:auto}
+nav{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
+nav button{white-space:nowrap;background:var(--panel);color:var(--muted);border:1px solid var(--border);border-radius:10px;padding:11px 13px;font-size:12px}
+nav button.active{background:var(--red);color:white;border-color:var(--red)}
+.page{display:none}.page.active{display:block}
+.heading{font-size:20px;font-weight:bold;margin:9px 0 15px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:13px}
+.card-title{font-weight:bold;font-size:14px;margin-bottom:12px}
+.muted{color:var(--muted);font-size:12px}
+input,select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:12px;border-radius:9px;margin:5px 0;outline:none}
+input:focus,select:focus{border-color:var(--red)}
+.btn{background:var(--red);border:0;color:white;border-radius:9px;padding:12px 15px;font-weight:bold;font-size:13px;cursor:pointer}
+.btn.full{width:100%;margin-top:9px}
+.btn.secondary{background:var(--panel2);border:1px solid var(--border)}
+.row{display:flex;gap:8px;align-items:center}
+.row input{min-width:0}
+.task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);font-size:14px}
+.task:last-child{border:0}
+.task input{width:18px;height:18px;margin:0;accent-color:var(--red)}
+.task.done span{text-decoration:line-through;color:var(--muted)}
+.delete{margin-left:auto;background:none;border:0;color:#ff737d;font-size:18px;padding:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px}
+.tile .emoji{font-size:23px}.tile b{display:block;margin:8px 0 4px;font-size:14px}
+.entry{padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}
+.entry:last-child{border:0}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:17px 0}
+footer{text-align:center;color:var(--muted);font-size:10px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><span class="logo">PERSONAL OPERATING SYSTEM</span><span class="version">VERSION 1.0</span></div>
+ <h1>LIFE <span>OS.</span></h1>
+ <div class="subtitle">Build discipline. Track progress. Keep moving.</div>
+ <div class="subtitle" id="date" style="margin-top:14px"></div>
+ <div class="stats">
+  <div class="stat"><small>DAILY TASKS</small><strong id="count">0/0</strong></div>
+  <div class="stat"><small>COMPLETION</small><strong id="percent">0%</strong></div>
+ </div>
+ <div class="bar"><span id="progress"></span></div>
+</header>
+<main>
+<nav>
+ <button class="active" data-page="home">🏠 Home</button>
+ <button data-page="fitness">🏃 Fitness</button>
+ <button data-page="study">📚 Study</button>
+ <button data-page="goals">🎯 Goals</button>
+ <button data-page="creator">🎬 Creator</button>
+</nav>
+
+<section class="page active" id="home">
+ <div class="heading">Today's Mission</div>
+ <div class="card">
+  <div class="card-title">Your daily tasks</div>
+  <div id="tasks"></div>
+  <div class="row" style="margin-top:12px">
+   <input id="taskInput" placeholder="Add a new task..." />
+   <button class="btn" onclick="addTask()">ADD</button>
+  </div>
+ </div>
+ <div class="grid">
+  <div class="tile"><div class="emoji">🏃</div><b>Fitness</b><span class="muted">Run & workout log</span></div>
+  <div class="tile"><div class="emoji">📖</div><b>Study</b><span class="muted">Study sessions</span></div>
+  <div class="tile"><div class="emoji">🎯</div><b>Goals</b><span class="muted">Track your goals</span></div>
+  <div class="tile"><div class="emoji">🎥</div><b>Creator</b><span class="muted">Content planner</span></div>
+ </div>
+</section>
+
+<section class="page" id="fitness">
+ <div class="heading">🏃 Fitness Tracker</div>
+ <div class="card">
+  <div class="card-title">Running log</div>
+  <label class="muted">Distance (KM)</label>
+  <input type="number" id="distance" min="0.1" step="0.1" placeholder="e.g. 2.5">
+  <label class="muted">Duration (minutes)</label>
+  <input type="number" id="duration" min="1" placeholder="e.g. 20">
+  <button class="btn full" onclick="addRun()">SAVE RUN</button>
+ </div>
+ <div class="card">
+  <div class="card-title">Running history</div>
+  <div id="runs" class="empty">No runs logged yet.</div>
+ </div>
+ <div class="card">
+  <div class="card-title">Workout checklist</div>
+  <div id="workouts"></div>
+ </div>
+</section>
+
+<section class="page" id="study">
+ <div class="heading">📚 Study Planner</div>
+ <div class="card">
+  <div class="card-title">Add study session</div>
+  <input id="subject" placeholder="Subject name">
+  <input id="minutes" type="number" min="1" placeholder="Study time in minutes">
+  <button class="btn full" onclick="addStudy()">ADD SESSION</button>
+ </div>
+ <div class="card">
+  <div class="card-title">Study history</div>
+  <div class="muted" id="studyTotal">Total: 0 minutes</div>
+  <div id="sessions" class="empty">No sessions yet.</div>
+ </div>
+</section>
+
+<section class="page" id="goals">
+ <div class="heading">🎯 My Goals</div>
+ <div class="card">
+  <div class="card-title">Set a new goal</div>
+  <input id="goalInput" placeholder="What do you want to achieve?">
+  <button class="btn full" onclick="addGoal()">ADD GOAL</button>
+ </div>
+ <div id="goalList"><div class="empty">Your goals will appear here.</div></div>
+</section>
+
+<section class="page" id="creator">
+ <div class="heading">🎬 Creator Studio</div>
+ <div class="card">
+  <div class="card-title">Content planner</div>
+  <input id="videoTitle" placeholder="Enter video idea or title">
+  <select id="platform">
+   <option>YouTube Shorts</option>
+   <option>Instagram Reels</option>
+   <option>YouTube Long Video</option>
+  </select>
+  <button class="btn full" onclick="addVideo()">SAVE IDEA</button>
+ </div>
+ <div class="card">
+  <div class="card-title">My content ideas</div>
+  <div id="videos" class="empty">No content ideas yet.</div>
+ </div>
+</section>
+<footer>LIFE OS • YOUR PROGRESS, YOUR RESPONSIBILITY.</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY='lifeos_v1';
+const defaults={
+ tasks:[
+  {name:'Wake up on time',done:false},
+  {name:'Complete study session',done:false},
+  {name:'Physical activity',done:false},
+  {name:'Work on content creation',done:false},
+  {name:'Prepare for tomorrow',done:false}
+ ],
+ runs:[],sessions:[],goals:[],videos:[],workouts:[false,false,false,false,false]
+};
+let data;
+try{
+ data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};
+}catch(e){data={...defaults}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function progress(){
+ let done=data.tasks.filter(x=>x.done).length;
+ let total=data.tasks.length;
+ let p=total?Math.round(done/total*100):0;
+ $('count').textContent=done+'/'+total;
+ $('percent').textContent=p+'%';
+ $('progress').style.width=p+'%';
+}
+function renderTasks(){
+ $('tasks').innerHTML=data.tasks.map((t,i)=>`
+ <div class="task ${t.done?'done':''}">
+ <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i})">
+ <span>${esc(t.name)}</span>
+ <button class="delete" onclick="deleteTask(${i})">×</button>
+ </div>`).join('')||'<div class="empty">No tasks. Add one above.</div>';
+ progress();
+}
+function addTask(){
+ let v=$('taskInput').value.trim();if(!v)return;
+ data.tasks.push({name:v,done:false});$('taskInput').value='';save();renderTasks();
+}
+function toggleTask(i){data.tasks[i].done=!data.tasks[i].done;save();renderTasks()}
+function deleteTask(i){data.tasks.splice(i,1);save();renderTasks()}
+function addRun(){
+ let d=Number($('distance').value),t=Number($('duration').value);
+ if(!Number.isFinite(d)||!Number.isFinite(t)||d<=0||t<=0){alert('Enter valid distance and duration.');return}
+ data.runs.unshift({d,t,date:new Date().toLocaleDateString()});
+ $('distance').value='';$('duration').value='';save();renderRuns();
+}
+function renderRuns(){
+ $('runs').innerHTML=data.runs.length?data.runs.map(r=>`<div class="entry">${esc(r.date)}<br><b>${r.d} KM</b> · ${r.t} minutes</div>`).join(''):'No runs logged yet.';
+}
+const exercises=['Warm-up','Bodyweight squats','Push-ups','Dumbbell rows','Stretching'];
+function renderWorkouts(){
+ $('workouts').innerHTML=exercises.map((x,i)=>`<label class="task"><input type="checkbox" ${data.workouts[i]?'checked':''} onchange="toggleWorkout(${i})"><span>${x}</span></label>`).join('');
+}
+function toggleWorkout(i){data.workouts[i]=!data.workouts[i];save()}
+function addStudy(){
+ let s=$('subject').value.trim(),m=Number($('minutes').value);
+ if(!s||!Number.isFinite(m)||m<=0){alert('Enter subject and valid minutes.');return}
+ data.sessions.unshift({s,m,date:new Date().toLocaleDateString()});
+ $('subject').value='';$('minutes').value='';save();renderStudy();
+}
+function renderStudy(){
+ let total=data.sessions.reduce((a,x)=>a+x.m,0);
+ $('studyTotal').textContent='Total: '+total+' minutes';
+ $('sessions').innerHTML=data.sessions.length?data.sessions.map(x=>`<div class="entry">${esc(x.date)}<br><b>${esc(x.s)}</b> · ${x.m} min</div>`).join(''):'No sessions yet.';
+}
+function addGoal(){
+ let v=$('goalInput').value.trim();if(!v)return;
+ data.goals.push({v,done:false});$('goalInput').value='';save();renderGoals();
+}
+function renderGoals(){
+ $('goalList').innerHTML=data.goals.length?data.goals.map((g,i)=>`<div class="card task ${g.done?'done':''}"><input type="checkbox" ${g.done?'checked':''} onchange="toggleGoal(${i})"><span>${esc(g.v)}</span><button class="delete" onclick="deleteGoal(${i})">×</button></div>`).join(''):'<div class="empty">Your goals will appear here.</div>';
+}
+function toggleGoal(i){data.goals[i].done=!data.goals[i].done;save();renderGoals()}
+function deleteGoal(i){data.goals.splice(i,1);save();renderGoals()}
+function addVideo(){
+ let v=$('videoTitle').value.trim();if(!v)return;
+ data.videos.unshift({v,p:$('platform').value});
+ $('videoTitle').value='';save();renderVideos();
+}
+function renderVideos(){
+ $('videos').innerHTML=data.videos.length?data.videos.map(x=>`<div class="entry"><b>${esc(x.v)}</b><br><span class="muted">${esc(x.p)}</span></div>`).join(''):'No content ideas yet.';
+}
+document.querySelectorAll('nav button').forEach(b=>{
+ b.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');$(b.dataset.page).classList.add('active');
+ });
+});
+$('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+renderTasks();renderRuns();renderWorkouts();renderStudy();renderGoals();renderVideos();
+</script>
+</body>
+    </html>
+    
